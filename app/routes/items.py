@@ -117,7 +117,7 @@ def get_available_items(wishlist_id: str, user_id: str = Depends(get_current_use
             content=fail(message="Errore recupero items disponibili", function=function_name, code="INTERNAL_ERROR")
         )
     
-@router.post("/wishlist{wishlist_id}/add-existing")
+@router.post("/wishlist/{wishlist_id}/add-existing")
 def add_existing_items(wishlist_id: str, payload: AddExistingItems, user_id: str = Depends(get_current_user_id)):
     function_name = 'add_existing_items'
 
