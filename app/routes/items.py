@@ -87,7 +87,7 @@ def get_available_items(wishlist_id: str, user_id: str = Depends(get_current_use
     try:
         # 1. verifica proprietà della wishlist
         wishlist = supabase_client\
-            .table('wishlist')\
+            .table('wishlists')\
             .select('id')\
             .eq('id', wishlist_id) \
             .eq('user_id', user_id) \
