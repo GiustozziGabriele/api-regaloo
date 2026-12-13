@@ -85,16 +85,38 @@ def get_available_items(wishlist_id: str, user_id: str = Depends(get_current_use
     function_name = 'get_available_items'
 
     try:
-        # 1. prendi item già nella wishlist
+        # 1. verifica proprietà della wishlist
+        wishlist = supabase_client\
+            .table('whislist')\
+            .select('id')\
+            .eq('id', wishlist_id) \
+            .eq('user_id', user_id) \
+            .maybe_single() \
+            .execute()
+
+        if not wishlist.data:
+            return JSONResponse(
+                status_code=404,
+                content=fail(
+                    message="Wishlist non trovata",
+                    function=function_name,
+                    code="WISHLIST_NOT_FOUND"
+                )
+            )
+        
+        # 2. prendi item già nella wishlist
         used = supabase_client \
             .table('item_context') \
             .select('item_id') \
             .eq('wishlist_id', wishlist_id) \
             .execute()
 
-        used_ids = [i['item_id'] for i in used.data] if used.data else []
+        used_ids = [
+            item['item_id']
+            for item in (used.data or [])
+        ]
 
-        # 2. query items NON usati
+        # 3. query items NON usati
         query = supabase_client \
             .table('items') \
             .select('*') \
@@ -111,7 +133,8 @@ def get_available_items(wishlist_id: str, user_id: str = Depends(get_current_use
         ) 
 
     except Exception as e:
-        print(e)
+        print(f"[{function_name}] {e}")
+
         return JSONResponse(
             status_code=500,
             content=fail(message="Errore recupero items disponibili", function=function_name, code="INTERNAL_ERROR")
